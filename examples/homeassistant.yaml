@@ -1,0 +1,41 @@
+# --- 1) configuration.yaml: Sensoren aus der Schlaf-App (danach HA neu starten) ---
+# <server> = Adresse deines Docker-Hosts, baby=1 = ID des Kindes (erstes Kind = 1)
+rest:
+  - resource: http://<server>:8080/api/status?baby=1
+    scan_interval: 60
+    # Nur falls BASIC_AUTH in docker-compose.yml gesetzt ist:
+    # authentication: basic
+    # username: parent
+    # password: change-me
+    sensor:
+      - name: Baby Schlafstatus          # -> sensor.baby_schlafstatus: awake / nap / night
+        value_template: "{{ value_json.state }}"
+        json_attributes: [since, next_type, expected_wake]
+      - name: Baby Aufwachen erwartet    # -> sensor.baby_aufwachen_erwartet (Zeitpunkt, waehrend des Schlafs)
+        value_template: "{{ value_json.expected_wake }}"
+        device_class: timestamp
+      - name: Baby naechster Schlaf      # -> sensor.baby_naechster_schlaf (Zeitpunkt)
+        value_template: "{{ value_json.next_at }}"
+        device_class: timestamp
+
+# --- 2) Beispiel-Automation (in Home Assistant unter Automationen anlegen) ---
+# notify.mobile_app_dein_handy durch deinen Companion-App-Dienst ersetzen.
+alias: Baby - Erinnerung vor dem Schlafen
+triggers:
+  - trigger: time
+    at:
+      entity_id: sensor.baby_naechster_schlaf
+      offset: "-00:10:00"
+conditions:
+  - condition: state
+    entity_id: sensor.baby_schlafstatus
+    state: awake
+actions:
+  - action: notify.mobile_app_dein_handy
+    data:
+      title: >-
+        {{ 'Schlafenszeit' if state_attr('sensor.baby_schlafstatus', 'next_type') == 'bedtime' else 'Tagschlaf' }}
+        in 10 Minuten
+      message: >-
+        Geplant um {{ as_timestamp(states('sensor.baby_naechster_schlaf')) | timestamp_custom('%H:%M') }}
+mode: single

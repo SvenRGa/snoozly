@@ -1,0 +1,14 @@
+services:
+  snoozly:
+    build: .
+    ports:
+      - "8080:8080"
+    volumes:
+      - snoozly-data:/data
+    environment:
+      TZ: Europe/Berlin  # predictions use local time (07:00 default wake, 19:30 nap cut-off)
+      # BASIC_AUTH: "parent:change-me"  # optional shared login for all caregivers
+    restart: unless-stopped
+
+volumes:
+  snoozly-data:
