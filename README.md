@@ -2,6 +2,13 @@
 
 A self-hosted baby sleep tracker for one or more caregivers. It runs on your own server, and the data stays there.
 
+<p align="center">
+  <img src="docs/screenshots/today.jpg" width="200" alt="Today: sleep clock, next predicted nap and today's sleeps">
+  <img src="docs/screenshots/edit.jpg" width="200" alt="Editor sheet for changing start and end of a sleep">
+  <img src="docs/screenshots/log.jpg" width="200" alt="Log of one day's sleeps">
+  <img src="docs/screenshots/stats.jpg" width="200" alt="Stats: night and nap sleep per day">
+</p>
+
 - Tracks only night sleep and naps. Start one with the **Nap** or **Night sleep** button; the likelier one is highlighted. Tap the running sleep, last night or any logged nap (or any entry in the log) to open an editor sheet: change start and end with ±1/±5/±15 min steps or the time picker, switch nap/night, add a note, or delete. Overlaps and future times are blocked.
 - Forgot to log? If a predicted nap, bedtime or wake-up is more than an hour overdue and nobody logged it, it is filled in from the prediction and marked **auto** until someone confirms or edits it in the editor sheet. This only happens while something was logged by hand in the last 2 days.
 - Predicted naps and bedtime. They start from age-based wake windows. After 3 or more full logged days (night → naps → night) they adapt to your baby's recent days: the newest days count most, and a short or long nap shifts the next wake window by an amount learned from your logs.
